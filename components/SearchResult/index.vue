@@ -15,10 +15,17 @@ interface Doctor {
 defineProps<{
   doctors: Doctor[];
 }>();
+
+const emit = defineEmits<{
+  (e: 'viewDetails', doctorId: number): void
+}>();
+
+const handleViewDetails = (doctorId: number) => {
+  emit('viewDetails', doctorId);
+};
 </script>
 
 <template>
-  <!-- Search Results -->
   <section>
     <div class="bg-white py-12">
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
@@ -31,7 +38,10 @@ defineProps<{
             :key="doctor.id"
             class="bg-white shadow-lg rounded-lg overflow-hidden"
           >
-            <SearchCard :doctor="doctor" />
+            <SearchCard 
+              :doctor="doctor" 
+              @viewDetails="handleViewDetails"
+            />
           </div>
         </div>
       </div>

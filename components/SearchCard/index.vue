@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import { defineProps, defineEmits } from 'vue';
 
 interface Doctor {
   id: number;
@@ -17,6 +17,14 @@ interface Doctor {
 const props = defineProps<{
   doctor: Doctor;
 }>();
+
+const emit = defineEmits<{
+  (e: 'viewDetails', doctorId: number): void
+}>();
+
+const viewDoctorDetails = () => {
+  emit('viewDetails', props.doctor.id);
+};
 </script>
 
 <template>
@@ -34,12 +42,12 @@ const props = defineProps<{
       <p class="mt-2 text-gray-600">{{ doctor.location }}</p>
       <p class="mt-2 text-gray-600">Rating: {{ doctor.rating }} ({{ doctor.reviewCount }} reviews)</p>
       <p class="mt-2 text-gray-600">Fee: {{ doctor.fee }}</p>
-      <a
-        :href="doctor.href"
-        class="block mt-4 text-indigo-500 hover:underline"
+      <button
+        @click="viewDoctorDetails"
+        class="block mt-4 text-indigo-500 hover:underline text-left"
       >
         Ver más detalles
-      </a>
+      </button>
     </div>
   </div>
 </template>

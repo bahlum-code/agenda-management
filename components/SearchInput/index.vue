@@ -8,7 +8,10 @@ type SearchFormProps = {
 
 const props = defineProps<{ doctorsCount: number }>();
 
-const emit = defineEmits<{ (e: "search", form: SearchFormProps): void }>();
+const emit = defineEmits<{ 
+  (e: "search", form: SearchFormProps): void;
+  (e: "input", value: string): void;
+}>();
 
 const noDoctorsFound = () => {
   return props.doctorsCount > 0;
@@ -33,12 +36,14 @@ const handleSubmit = () => {
     emit("search", form);
   }
 };
+
+const handleInput = () => {
+  emit("input", form.searchQuery);
+};
 </script>
 
 <template>
-  <!-- Search Section -->
   <section>
-    <!-- Background image and gradient -->
     <div class="absolute inset-0">
       <img
         src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=2830&q=80&blend=111827&sat=-100&exp=15&blend-mode=multiply"
@@ -75,7 +80,6 @@ const handleSubmit = () => {
       </div>
     </div>
 
-    <!-- Content -->
     <div
       class="relative z-10 flex items-center justify-center min-h-screen py-12 px-6 lg:px-8"
     >
@@ -93,7 +97,8 @@ const handleSubmit = () => {
               v-model="form.searchQuery"
               type="text"
               placeholder="Buscar por especialidad, ubicación..."
-              @input="v$.searchQuery.$touch"
+              @input="handleInput"
+              @blur="v$.searchQuery.$touch"
               :class="{ 'border-red-500': v$.searchQuery.$error }"
               class="block w-full px-4 py-2 text-gray-900 rounded-md shadow-sm focus:ring-2 focus:ring-indigo-500"
             />
