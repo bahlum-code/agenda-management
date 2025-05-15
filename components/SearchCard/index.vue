@@ -1,47 +1,45 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import { ref } from 'vue';
+import Modal from '../Modal/index.vue';
+import DoctorAvailabilityTable from './DoctorAvailabilityTable/index.vue';
+import './assets/css/modal.css';
 
-interface Doctor {
-  id: number;
-  name: string;
-  specialty: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  imageSrc: string;
-  imageAlt: string;
-  fee: string;
-  href: string;
-}
+import type { DoctorDTO } from '../../utils/types/search';
 
-const props = defineProps<{
-  doctor: Doctor;
-}>();
+defineProps<{ doctor: DoctorDTO }>();
+
+// Estado para controlar el modal
+const showModal = ref(false);
+
+// Alterna la visibilidad del modal
+const toggleModal = () => {
+  showModal.value = !showModal.value;
+};
 </script>
 
 <template>
-  <div>
-    <img
-      :src="doctor.imageSrc"
-      :alt="doctor.imageAlt"
-      class="w-full h-48 object-cover"
-    />
+  <div class="card">
     <div class="p-6">
-      <h3 class="text-xl font-semibold text-gray-900">
-        {{ doctor.name }}
-      </h3>
-      <p class="mt-2 text-gray-600">{{ doctor.specialty }}</p>
-      <p class="mt-2 text-gray-600">{{ doctor.location }}</p>
-      <p class="mt-2 text-gray-600">Rating: {{ doctor.rating }} ({{ doctor.reviewCount }} reviews)</p>
-      <p class="mt-2 text-gray-600">Fee: {{ doctor.fee }}</p>
-      <a
-        :href="doctor.href"
-        class="block mt-4 text-indigo-500 hover:underline"
-      >
+      <h3><strong>Dr. {{ doctor.firstName }}</strong></h3>
+      <p>{{ doctor.specialty }}</p>
+      <a class="block mt-4 text-indigo-500 hover:underline" @click="toggleModal">
         Ver más detalles
       </a>
     </div>
+    <!-- Modal con transición -->
+    <transition name="fade">
+      <Modal v-if="showModal" :doctor="doctor" @close="toggleModal">
+        <div class="flex justify-center items-center bg-gray-100 p-4">
+          <img src="./assets/imgs/doctor.png" alt="Doctor"
+            class="w-40 h-40 object-cover object-center rounded-t-sm mx-auto" />
+        </div>
+        <p><strong>Dr. {{ doctor.firstName }} {{ doctor.lastName }}</strong></p>
+        <p class="text-gray-500">{{ doctor.specialty }}</p>
+        <p class="text-gray-500">{{ doctor.clinicAddress }}</p>
+        <p class="text-gray-500">Teléfono: {{ doctor.phoneNumber }}</p>
+        <p class="text-gray-500">Costo de cita: {{ doctor.billing.totalAmount }}</p>
+        <DoctorAvailabilityTable :availabilities="doctor.DoctorAvailabilities" />
+      </Modal>
+    </transition>
   </div>
 </template>
-
-<style scoped></style>
