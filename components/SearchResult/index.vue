@@ -1,16 +1,5 @@
 <script setup lang="ts">
-interface Doctor {
-  id: number;
-  name: string;
-  specialty: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  imageSrc: string;
-  imageAlt: string;
-  fee: string;
-  href: string;
-}
+import type { Doctor } from "../../store/search";
 
 defineProps<{
   doctors: Doctor[];
@@ -25,6 +14,9 @@ defineProps<{
         <h2 class="text-3xl font-bold tracking-tight text-gray-900">
           Resultados de Búsqueda
         </h2>
+        <p class="mt-2 text-sm text-gray-500">
+          {{ doctors.length }} resultado{{ doctors.length !== 1 ? 's' : '' }} encontrado{{ doctors.length !== 1 ? 's' : '' }}
+        </p>
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
           <div
             v-for="doctor in doctors"
