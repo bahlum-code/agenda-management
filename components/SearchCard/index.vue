@@ -1,46 +1,51 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import { ref } from 'vue';
+import { type Doctor } from "@/utils/types/doctor";
 
-interface Doctor {
-  id: number;
-  name: string;
-  specialty: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  imageSrc: string;
-  imageAlt: string;
-  fee: string;
-  href: string;
-}
-
-const props = defineProps<{
+defineProps<{
   doctor: Doctor;
 }>();
+
+const isModalOpen = ref(false);
+
+const openModal = () => {
+  isModalOpen.value = true;
+};
+
+const closeModal = () => {
+  isModalOpen.value = false;
+};
+
+const defaultPhoto = "https://cdn-icons-png.flaticon.com/512/1021/1021799.png";
 </script>
 
 <template>
   <div>
-    <img
-      :src="doctor.imageSrc"
-      :alt="doctor.imageAlt"
-      class="w-full h-48 object-cover"
-    />
+    <div class="justify-center flex">
+      <img
+        :src="defaultPhoto || doctor.imageSrc"
+        class="w-48 h-48"
+      />
+    </div>
     <div class="p-6">
       <h3 class="text-xl font-semibold text-gray-900">
         {{ doctor.name }}
       </h3>
       <p class="mt-2 text-gray-600">{{ doctor.specialty }}</p>
-      <p class="mt-2 text-gray-600">{{ doctor.location }}</p>
-      <p class="mt-2 text-gray-600">Rating: {{ doctor.rating }} ({{ doctor.reviewCount }} reviews)</p>
-      <p class="mt-2 text-gray-600">Fee: {{ doctor.fee }}</p>
-      <a
-        :href="doctor.href"
-        class="block mt-4 text-indigo-500 hover:underline"
+      <button
+        type="button"
+        class="block mt-4 text-indigo-500 hover:underline cursor-pointer"
+        @click="openModal"
       >
         Ver más detalles
-      </a>
+      </button>
     </div>
+
+    <DoctorInfo
+      :doctor="doctor"
+      :isOpen="isModalOpen"
+      @close="closeModal"
+    />
   </div>
 </template>
 

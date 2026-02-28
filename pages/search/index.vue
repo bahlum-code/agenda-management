@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import { useSearchStore } from "@/store/search";
+import { type Doctor } from "@/utils/types/doctor";
 
-interface Doctor {
-  id: number;
-  name: string;
-  specialty: string;
-  location: string;
-  rating: number;
-  reviewCount: number;
-  imageSrc: string;
-  imageAlt: string;
-  fee: string;
-  href: string;
-}
+const searchStore = useSearchStore();
 
 const searchQuery = ref("");
+const hasSearched = ref(false);
 const doctors = ref<Doctor[]>([
   {
     id: 1,
@@ -27,6 +19,8 @@ const doctors = ref<Doctor[]>([
     imageAlt: "Dr. John Doe",
     fee: "$100",
     href: "#",
+    phone: "(212) 555-0101",
+    schedule: "Lunes a Viernes, 8:00 AM - 5:00 PM",
   },
   {
     id: 2,
@@ -39,6 +33,8 @@ const doctors = ref<Doctor[]>([
     imageAlt: "Dr. Jane Smith",
     fee: "$150",
     href: "#",
+    phone: "(310) 555-0102",
+    schedule: "Lunes a Jueves, 9:00 AM - 4:00 PM",
   },
   {
     id: 3,
@@ -51,23 +47,31 @@ const doctors = ref<Doctor[]>([
     imageAlt: "Dr. Sarah Johnson",
     fee: "$120",
     href: "#",
+    phone: "(312) 555-0103",
+    schedule: "Lunes a Viernes, 10:00 AM - 6:00 PM",
   },
   // More doctors...
 ]);
 
-const filteredDoctors = computed(() =>
-  doctors.value.filter(
-    (doctor) =>
-      doctor.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      doctor.specialty
-        .toLowerCase()
-        .includes(searchQuery.value.toLowerCase()) ||
-      doctor.location.toLowerCase().includes(searchQuery.value.toLowerCase())
-  )
-);
+const displayedDoctors = computed(() => {
+  if (!hasSearched.value) {
+    return doctors.value;
+  }
+  if (searchQuery.value.trim() === "") {
+    return doctors.value;
+  }
+  return searchStore.getResults;
+});
 
-const onSearch = (form: { searchQuery: string }) => {
+const onSearch = async (form: { searchQuery: string }) => {
   searchQuery.value = form.searchQuery;
+  hasSearched.value = true;
+
+  if (form.searchQuery.trim() === "") {
+    return;
+  }
+
+  await searchStore.fetchSearch(form.searchQuery);
 };
 </script>
 
@@ -76,8 +80,14 @@ const onSearch = (form: { searchQuery: string }) => {
      <!-- Header -->
     <LandingHeader/>
     <!-- SearchForm -->
-    <SearchInput @search="onSearch" :doctorsCount="filteredDoctors.length" />
+    <SearchInput @search="onSearch" :doctorsCount="displayedDoctors.length" />
+    <div v-if="searchStore.isLoading" class="text-center py-12 text-gray-500 text-lg">
+      Cargando...
+    </div>
+    <div v-else-if="searchStore.getError" class="text-center py-12 text-red-500 text-lg">
+      Algo ha salido mal
+    </div>
     <!-- Search Results -->
-    <SearchResult :doctors="filteredDoctors" />
+    <SearchResult v-else :doctors="displayedDoctors" />
   </div>
 </template>

@@ -1,6 +1,16 @@
+export interface DoctorAvailability {
+  id: number;
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  isAvailable: boolean;
+}
+
 export interface User {
   clinicAddress: string;
+  consultationCost?: string;
   createdAt: string;
+  DoctorAvailabilities?: DoctorAvailability[];
   email: string;
   firstName: string;
   id: number;
