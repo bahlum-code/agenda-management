@@ -27,6 +27,12 @@ export default defineNuxtConfig({
     imports: {
       dirs: ['./utils/types']
     },
+  runtimeConfig: {
+    public: {
+      // URL de la API - puede ser sobrescrita por variable de entorno NUXT_PUBLIC_API_URL
+      apiUrl: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:4000',
+    }
+  },
   vite: {
     server: {
       host: true,
